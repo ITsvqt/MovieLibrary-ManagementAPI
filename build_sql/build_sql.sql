@@ -15,11 +15,11 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 
--- Dumping database structure for MoovieLibrary_ManagementAPI
-CREATE DATABASE IF NOT EXISTS `MoovieLibrary_ManagementAPI` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci */;
-USE `MoovieLibrary_ManagementAPI`;
+-- Dumping database structure for MovieLibrary_ManagementAPI
+CREATE DATABASE IF NOT EXISTS `MovieLibrary_ManagementAPI` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci */;
+USE `MovieLibrary_ManagementAPI`;
 
--- Dumping structure for table MoovieLibrary_ManagementAPI.directors
+-- Dumping structure for table MovieLibrary_ManagementAPI.directors
 CREATE TABLE IF NOT EXISTS `directors` (
   `director_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `director_name` varchar(128) DEFAULT NULL,
@@ -29,16 +29,16 @@ CREATE TABLE IF NOT EXISTS `directors` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table MoovieLibrary_ManagementAPI.moovies
+-- Dumping structure for table MovieLibrary_ManagementAPI.moovies
 CREATE TABLE IF NOT EXISTS `moovies` (
   `moovie_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(128) DEFAULT NULL,
   `release_date` date DEFAULT NULL,
-  `director_id` int(10) unsigned NOT NULL,
+  `director_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY (`moovie_id`),
   UNIQUE KEY `uq_title` (`title`),
   KEY `FK_moovie_has_director` (`director_id`),
-  CONSTRAINT `FK_moovie_has_director` FOREIGN KEY (`director_id`) REFERENCES `directors` (`director_id`)
+  CONSTRAINT `FK_moovie_has_director` FOREIGN KEY (`director_id`) REFERENCES `directors` (`director_id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Data exporting was unselected.
