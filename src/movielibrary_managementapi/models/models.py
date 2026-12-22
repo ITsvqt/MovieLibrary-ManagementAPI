@@ -1,6 +1,6 @@
 
 
-from pydantic import BaseModel, Field, StringConstraints, AfterValidator
+from pydantic import BaseModel, Field, StringConstraints, AfterValidator, field_validator, model_validator
 from typing import Annotated
 
 from datetime import date, datetime, timezone, timedelta
@@ -18,7 +18,7 @@ Requirements
 
 
 # ------------------------------------------------------------------------
-# -   Reusable Field Types (Validation & OpenAPI Metadata)  
+# -   Custom Types – Using the annotated pattern
 # ------------------------------------------------------------------------
 
 def _within_one_year(value: date) -> date:
@@ -37,13 +37,13 @@ PositiveId = Annotated[
     Field(gt=0)
 ]
 
-Title = Annotated[
+MovieTitle = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=128),
     Field(examples=["Harry Potter"],description="Movie Title Text")
 ]
 
-Director = Annotated[
+DirectorName = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=2, max_length=128)
 ]
@@ -51,8 +51,7 @@ Director = Annotated[
 ReleaseDate = Annotated[
     date,
     Field(
-        ge=date(1900, 1, 1),
-        lt=date.now(timezone.utc) + timedelta(days=365),
+        ge=date(1900, 1, 1), 
         examples=[date(2001, 10, 16)],
         description="Movie Realease Date"
     ),
@@ -70,13 +69,68 @@ Rating = Annotated[
 # -   Pydantic Models
 # ------------------------------------------------------------------------
 
+
+
 # -- --- --- IN --- --- -- ## -- --- --- IN --- --- -- #
 # -- --- --- IN --- --- -- ## -- --- --- IN --- --- -- #
 # -- --- --- IN --- --- -- ## -- --- --- IN --- --- -- #
 
+def DirectorIn(BaseModel):
+    name: DirectorName
+   
+    
+def MovieIn(BaseModel):
+    title: MovieTitle
+    release_date: ReleaseDate
+    director_id: PositiveId
+    
+    
+def MovieUpdate(BaseModel):
+    title: MovieTitle | None = Field(default=None, examples=[""])
+    release_date: ReleaseDate | None = Field(default=None, examples=[""])
+    director_id: PositiveId | None = Field(default=None, examples=[""])
+    
+    @field_validator("title", "release_date", "director_id", mode="before")
+    @classmethod
+    def empty_string_to_none(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+    
+    @model_validator(mode="after")
+    def at_least_one_field(self):
+        if all(value is None for value in (self.title, self.release_date, self.director_id)):
+            raise ValueError("At least one field is required to Update.")
+        return self
+    
+    def get_update_fields(self) -> dict:
+        return self.model_dump(
+            exclude_unset = True,
+            exclude_none = True
+        )
 
 
 
 # -- --- --- OUT --- --- -- ## -- --- --- OUT --- --- -- #
 # -- --- --- OUT --- --- -- ## -- --- --- OUT --- --- -- #
 # -- --- --- OUT --- --- -- ## -- --- --- OUT --- --- -- #
+
+def DirectorOut(BaseModel):
+    director_id: PositiveId
+    name: DirectorName
+    
+def DirectorWithMoviesOut(DirectorOut):
+    moovies: list[MovieOutShort]
+    
+def MovieOutShort(BaseModel):
+    movie_id: PositiveId
+    title: MovieTitle
+    rating: Rating
+
+
+def MovieOutFull(BaseModel):
+    movie_id: PositiveId
+    title: MovieTitle
+    release_date: ReleaseDate
+    raing: Rating
+    director: DirectorOut
