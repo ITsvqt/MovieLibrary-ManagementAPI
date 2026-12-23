@@ -13,11 +13,11 @@ def create_director(new_director: DirectorIn):
 
 @directors_router.get()
 def all_directors():
-    
+    pass
 
 
 @directors_router.get("/{id}")
 def get_director(id: int):
-    
+    pass
 
 
