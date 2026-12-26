@@ -19,4 +19,11 @@ The role is fixed until the token expires:
     If you demote or delete a user, their token keeps working. 
 That's the price of not looking the user up on each request.
 
+Error handling:
+    All application errors inherit from a common base class,
+and each one defines its own HTTP status code.
+A single exception handler turns any of them into a response with the same structure.
+This keeps the code small, and a new error needs no new handler.
+The downside is that the error classes depend on HTTP concepts.
+
 

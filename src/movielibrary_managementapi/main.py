@@ -1,4 +1,7 @@
 
+#TODO: add exception handlers ( if 1 in exceptions, if more in new exception_handlers.py)
+
+
 # TODO:
 """
     database 
@@ -19,12 +22,12 @@ import uvicorn
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from data.database import read_query
-
+from core.exceptions import register_api_exception_handlers
 RELOAD_SERVER = True
 DEBUG = False
 
-if DEBUG:
-    import debugpy
+# 
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -33,12 +36,12 @@ async def lifespan(app: FastAPI):
     # print("stopping")    # runs when the app stops
 
 app = FastAPI(lifespan=lifespan)
-
+register_api_exception_handlers(app)
 
 if __name__ == "__main__":
     
-    if DEBUG:
-        debugpy.listen(("127.0.0.1", 5678))
-        debugpy.wait_for_client()
+    # if DEBUG:
+    #     debugpy.listen(("127.0.0.1", 5678))
+    #     debugpy.wait_for_client()
         
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=RELOAD_SERVER)
