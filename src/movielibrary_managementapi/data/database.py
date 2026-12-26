@@ -1,7 +1,7 @@
 # TODO: MariaDB connection / pool
 from mariadb import connect
 from mariadb.connections import Connection
-from config import settings
+from core.config import settings
 
 def _get_connection() -> Connection:
     return connect(

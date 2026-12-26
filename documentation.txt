@@ -1,6 +1,22 @@
+
+
+
+#&#&#&#&#&#&#&#&#&#&#&#&#&#&
+#&#&      Tradeoffs     #&#&
+#&#&#&#&#&#&#&#&#&#&#&#&#&#&
+
+
 Database user:
     For simplicity, the app connects to the local MariaDB server as root.
 root has full rights over the whole database server,
-so a bug or a leaked password could affect much more than the movie data.
+so a bug or a leaked #&#&#&#&#&#&#&password could affect much more than the movie data.
 A safer setup would use a separate account limited to reading, adding, changing
 and deleting rows in the movie database.
+
+
+Authentication & Authorization:
+The role is fixed until the token expires:
+    If you demote or delete a user, their token keeps working. 
+That's the price of not looking the user up on each request.
+
+

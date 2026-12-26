@@ -14,6 +14,6 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
 
     # .env lives in the repo root; resolve it from this file so the working directory doesn't matter
-    model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parent.parent.parent / ".env")
+    model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parent.parent.parent.parent / ".env")
 
 settings = Settings()

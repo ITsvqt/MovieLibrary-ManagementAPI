@@ -11,6 +11,34 @@ Update movie data.
 Delete a movie.
 
 """
-from data import database
+# from data import database
 
-print(database.read_query("SELECT 1"))
+# print(database.read_query("SELECT 1"))
+
+import uvicorn
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from data.database import read_query
+
+RELOAD_SERVER = True
+DEBUG = False
+
+if DEBUG:
+    import debugpy
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    read_query("SELECT 1")   # check database connection before start up
+    yield                # the app handles requests here
+    # print("stopping")    # runs when the app stops
+
+app = FastAPI(lifespan=lifespan)
+
+
+if __name__ == "__main__":
+    
+    if DEBUG:
+        debugpy.listen(("127.0.0.1", 5678))
+        debugpy.wait_for_client()
+        
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=RELOAD_SERVER)
