@@ -26,7 +26,7 @@ from core.exceptions import register_api_exception_handlers
 RELOAD_SERVER = True
 DEBUG = False
 
-# 
+from routers.api.authentication_router import authentication_router
 
 
 @asynccontextmanager
@@ -35,8 +35,13 @@ async def lifespan(app: FastAPI):
     yield                # the app handles requests here
     # print("stopping")    # runs when the app stops
 
+
 app = FastAPI(lifespan=lifespan)
+app.add_api_route("/",lambda: {"message":"Movie Library API"}, methods = ["GET"])
+app.include_router(authentication_router)
 register_api_exception_handlers(app)
+
+
 
 if __name__ == "__main__":
     
