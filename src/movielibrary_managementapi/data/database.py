@@ -1,14 +1,15 @@
 # TODO: MariaDB connection / pool
 from mariadb import connect
 from mariadb.connections import Connection
+from config import settings
 
 def _get_connection() -> Connection:
     return connect(
-        user="root",
-        password="root",
-        host="127.0.0.1",
-        port=3306,
-        database="MoovieLibrary_ManagementAPI"
+        user=     settings.db_user,
+        password= settings.db_password.get_secret_value(),
+        host=     settings.db_host,
+        port=     settings.db_port,
+        database= settings.db_name
     )
 
 def read_query(sql: str, sql_params=()):

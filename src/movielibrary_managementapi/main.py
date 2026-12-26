@@ -11,3 +11,6 @@ Update movie data.
 Delete a movie.
 
 """
+from data import database
+
+print(database.read_query("SELECT 1"))

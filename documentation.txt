@@ -1,0 +1,6 @@
+Database user:
+    For simplicity, the app connects to the local MariaDB server as root.
+root has full rights over the whole database server,
+so a bug or a leaked password could affect much more than the movie data.
+A safer setup would use a separate account limited to reading, adding, changing
+and deleting rows in the movie database.
