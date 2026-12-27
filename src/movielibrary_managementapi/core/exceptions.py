@@ -45,6 +45,16 @@ class AccessTokenInvalidError(AuthenticationError):
 class AuthorizationError(AppError):
     status_code = status.HTTP_403_FORBIDDEN
     
+class UniqueConstraintError(AppError):
+    status_code = status.HTTP_409_CONFLICT
+    
+class DatabaseUnavailableError(AppError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    
+class DatabaseError(AppError):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    
+    
     
     
     

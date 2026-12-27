@@ -9,7 +9,7 @@
 Database user:
     For simplicity, the app connects to the local MariaDB server as root.
 root has full rights over the whole database server,
-so a bug or a leaked #&#&#&#&#&#&#&password could affect much more than the movie data.
+so a bug or a leaked password could affect much more than the movie data.
 A safer setup would use a separate account limited to reading, adding, changing
 and deleting rows in the movie database.
 
@@ -26,9 +26,12 @@ A single exception handler turns any of them into a response with the same struc
 This keeps the code small, and a new error needs no new handler.
 The downside is that the error classes depend on HTTP concepts.
 
+All database errors are handled in one place:
+    MariaDB errors are converted into application errors, where a duplicate value returns 409,
+    an unavailable database returns 503 and any other database error returns 500. 
+    Unexpected errors are logged, and clients receive only a general message, never SQL or internal details.
 
-Directors are sent by name:
-    When a movie is saved, the API looks up the director and creates one if none exists.
-This lets an admin add a movie in a single request, with no separate director endpoints.
-The downside is that a misspelled name creates a duplicate director.
-Accepting a director ID would prevent this, but would require endpoints to create and list directors and extra client requests.
+
+
+Directors are managed separately and movies refer to them by ID: 
+    This avoids creating duplicate directors through typos while adding a movie, but requires extra endpoints and requests.
