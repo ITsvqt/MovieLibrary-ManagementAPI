@@ -22,26 +22,103 @@ USE `MovieLibrary_ManagementAPI`;
 -- Dumping structure for table MovieLibrary_ManagementAPI.directors
 CREATE TABLE IF NOT EXISTS `directors` (
   `director_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `director_name` varchar(128) DEFAULT NULL,
+  `director_name` varchar(128) NOT NULL,
   PRIMARY KEY (`director_id`),
-  UNIQUE KEY `uq_director_name` (`director_name`)
+  UNIQUE KEY `uq_director_name` (`director_name`),
+  CONSTRAINT `chck_director_name_not_empty` CHECK (char_length(trim(`director_name`)) >= 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
--- Data exporting was unselected.
+-- Dumping data for table MovieLibrary_ManagementAPI.directors: ~0 rows (approximately)
 
--- Dumping structure for table MovieLibrary_ManagementAPI.moovies
-CREATE TABLE IF NOT EXISTS `moovies` (
-  `moovie_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `title` varchar(128) DEFAULT NULL,
-  `release_date` date DEFAULT NULL,
+-- Dumping structure for table MovieLibrary_ManagementAPI.enrichment_statuses
+CREATE TABLE IF NOT EXISTS `enrichment_statuses` (
+  `enrichment_status_id` tinyint(3) unsigned NOT NULL,
+  `enrichment_status` varchar(20) NOT NULL,
+  PRIMARY KEY (`enrichment_status_id`),
+  UNIQUE KEY `uq_enrichment_status` (`enrichment_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- Dumping data for table MovieLibrary_ManagementAPI.enrichment_statuses: ~0 rows (approximately)
+INSERT INTO `enrichment_statuses` (`enrichment_status_id`, `enrichment_status`) VALUES
+	(1, 'pending'),
+	(2, 'completed'),
+	(3, 'not_found'),
+	(4, 'failed');
+
+-- Dumping structure for table MovieLibrary_ManagementAPI.movies
+CREATE TABLE IF NOT EXISTS `movies` (
+  `movie_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(128) NOT NULL,
+  `release_year` smallint(5) unsigned DEFAULT NULL,
   `director_id` int(10) unsigned DEFAULT NULL,
-  PRIMARY KEY (`moovie_id`),
-  UNIQUE KEY `uq_title` (`title`),
-  KEY `FK_moovie_has_director` (`director_id`),
-  CONSTRAINT `FK_moovie_has_director` FOREIGN KEY (`director_id`) REFERENCES `directors` (`director_id`) ON DELETE SET NULL
+  `rating` decimal(3,1) DEFAULT NULL,
+  `enrichment_status_id` tinyint(3) unsigned NOT NULL DEFAULT 1,
+  PRIMARY KEY (`movie_id`),
+  UNIQUE KEY `uq_title` (`title`,`release_year`),
+  KEY `FK_movie_has_director` (`director_id`),
+  KEY `FK_movie_has_enr_status` (`enrichment_status_id`),
+  CONSTRAINT `FK_movie_has_director` FOREIGN KEY (`director_id`) REFERENCES `directors` (`director_id`) ON DELETE SET NULL,
+  CONSTRAINT `FK_movie_has_enr_status` FOREIGN KEY (`enrichment_status_id`) REFERENCES `enrichment_statuses` (`enrichment_status_id`),
+  CONSTRAINT `chck_title_not_empty` CHECK (char_length(trim(`title`)) >= 1),
+  CONSTRAINT `chck_rating_range` CHECK (`rating` between 0 and 10)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
--- Data exporting was unselected.
+-- Dumping data for table MovieLibrary_ManagementAPI.movies: ~0 rows (approximately)
+
+-- Dumping structure for table MovieLibrary_ManagementAPI.roles
+CREATE TABLE IF NOT EXISTS `roles` (
+  `role_id` tinyint(3) unsigned NOT NULL,
+  `role` varchar(20) NOT NULL,
+  PRIMARY KEY (`role_id`),
+  UNIQUE KEY `uq_role` (`role`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- Dumping data for table MovieLibrary_ManagementAPI.roles: ~0 rows (approximately)
+INSERT INTO `roles` (`role_id`, `role`) VALUES
+	(1, 'ADMIN'),
+	(2, 'USER');
+
+-- Dumping structure for table MovieLibrary_ManagementAPI.users
+CREATE TABLE IF NOT EXISTS `users` (
+  `user_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `role_id` tinyint(3) unsigned NOT NULL,
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `uq_username` (`username`),
+  KEY `FK_user_has_role` (`role_id`),
+  CONSTRAINT `FK_user_has_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`),
+  CONSTRAINT `chck_username_not_empty` CHECK (char_length(trim(`username`)) >= 1),
+  CONSTRAINT `chck_pass_hash_not_empty` CHECK (char_length(trim(`password_hash`)) >= 1)
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- Dumping data for table MovieLibrary_ManagementAPI.users: ~0 rows (approximately)
+INSERT INTO `users` (`user_id`, `username`, `password_hash`, `role_id`) VALUES
+	(1, 'bigboss', '$2b$12$SDdaCfTyTjNIfJYYbVxOKO4wM9TVkNuz1/O2X0ylXx2ila6b9bsWK', 1),
+	(2, 'shahov_boss', '$2b$12$iSJB2lXfS47/FBhetqoaA.H3rIjEfaYDq1b61RWdlFjp4ySytATvq', 1),
+	(3, 'fang_boss', '$2b$12$0TOxQtx9zyDoZM8fg8wWDuLSW6I9/pI7OI6J6cdPVEJDIijBo9P.u', 1),
+	(4, 'cuco_boss', '$2b$12$FkKGAG0V0.XV8yKSdzKeaOo6BT9U0VNmdWnKxw2XQRXMg2a8YFsFu', 1),
+	(5, 'finally', '$2b$12$qBczN9/bmJEs1/4vlmCR6unKygeHSIZ7QcXS/tOS5KdmU7sK2BZo2', 2),
+	(6, 'ellavator', '$2b$12$cuXrP/R.qAAKXcq2GdE1juHjFDYMi7z5yIb5PnD6VCMFnl7958AW2', 2),
+	(7, 'oliversmith', '$2b$12$wOIJXoMJAmAfd2AwQD35/.FEaINXm9kZN0DN1QCiDraZFhdEJaiUa', 2),
+	(8, 'justintime', '$2b$12$XkVZku.z90QpT6lREOvEoe7u7oioD.B46QCxBEvsMgYj1PNYvOK12', 2),
+	(9, 'sophiaj', '$2b$12$FGVLczMTOx3tZOdEQcCRSOzT9vbRh9kqGbN.aOUcuImGB/XDTVSoO', 2),
+	(10, 'lucasbrown', '$2b$12$g3s38IthnxfnzSKvZLnASephdSA/LOohJmHHjnvEN.Ife.tRTK6iC', 2),
+	(11, 'pageturner', '$2b$12$5ytKnwRVSA3oFVdi0DNAg.jjacfGzpUm3LMUum1Vq4WVoxaR92qNK', 2),
+	(12, 'barrycade', '$2b$12$t3SD00MZ18VMu8UgQr2FXO.N8yHasDaV.HyswVGu/LFh.WgMJkQfC', 2),
+	(13, 'emmawilson', '$2b$12$ebzOTk1HvlNig1fMFGf0IuCLtRqk.75MqgXidYOotA//SyWUAmAPK', 2),
+	(14, 'danieltaylor', '$2b$12$HTJWh/RyrggqbYRBJCQuLe1iqkcUy8gk6Loikg3ddaa1tUPfLjtfi', 2),
+	(15, 'chrispbacon', '$2b$12$Cd/jZ7dUmB5FQP.YsaFlS.IYg9JRS.ly/iiHxm0hPYy0CdlO24Dfe', 2),
+	(16, 'isabellam', '$2b$12$kOfM7SMdrlP0oSt8/t8DRu8arbLhvJQPen/9P5XVdlvHnwxcpTRzW', 2),
+	(17, 'albebac', '$2b$12$ykCT8qdhq0C6GICwELc3FeSled3TLw3NZl5WM7jn3UlWEJL2RC8rK', 2),
+	(18, 'henryanderson', '$2b$12$RNWoCS3JGmuhRS.d6DFP6.gQIQhx5vaftecWJDTl5Gw.72zWguyb.', 2),
+	(19, 'ameliathomas', '$2b$12$D9gtQ1ox8ATz48eLrJ5HeOacKK38CQjefQ31.KWSsBwNvJrY8GeK.', 2),
+	(20, 'anitabath', '$2b$12$2bvtM.V2Bst32jXFMzkf4esDN6eQIPfFUOsbnOJE4mLu.yqnkkX0q', 2),
+	(21, 'benjaminclark', '$2b$12$hBRWhHODAcc2kFDSHnXpKuvcfIOD1f4MZEGLwpZexb8XRk96BzVIe', 2),
+	(22, 'salmonella', '$2b$12$rHGBTiOj6Cz1mJTnoysYeO97FKmBH.PH0WkiqrsxshMuzpL1mCaW.', 2),
+	(23, 'charlottedavis', '$2b$12$N6YtxOYVsoHzytqfD3Lq7O9ft4cj5nho0wQMsDfaeTEliEOA8AmZm', 2),
+	(24, 'mikerchip', '$2b$12$fOM3NWhmAnjaPocXifKGD.WWUeNzgtOGMWXtPBI5S/rs2hRP0OadW', 2),
+	(25, 'neva_enouh_pesho', '$2b$12$TkNAdaKSrb8IEh3YjCbbg.O3/8938GE35goH2tGh2t9f20Eh/bluq', 2);
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
