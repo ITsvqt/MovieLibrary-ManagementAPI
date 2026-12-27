@@ -37,7 +37,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
-app.add_api_route("/",lambda: {"message":"Movie Library API"}, methods = ["GET"])
+app.add_api_route("/",lambda: {"message":"Movie Library API"}, methods = ["GET"], name="homepage", summary="Homepage", tags=["General"])
 app.include_router(authentication_router)
 register_api_exception_handlers(app)
 

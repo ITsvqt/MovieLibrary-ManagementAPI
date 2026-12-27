@@ -90,7 +90,8 @@ def decode_access_token(token: str) -> dict:
         payload = jwt.decode(
             token,
             settings.secret_key.get_secret_value(),
-            algorithms=[settings.algorithm]
+            algorithms=[settings.algorithm],
+            options={"require":["user_id", "username", "role", "exp"]}
         )
         
     except jwt_exceptions.ExpiredSignatureError:

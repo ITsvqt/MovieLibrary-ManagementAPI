@@ -3,7 +3,7 @@ INSERT INTO enrichment_statuses (enrichment_status_id, enrichment_status) VALUES
     (1, 'pending'), (2, 'completed'), (3, 'not_found'), (4, 'failed');
 
 
-INSERT INTO roles (role_id, role) VALUES (1, 'ADMIN'), (2, 'USER');
+INSERT INTO user_roles (role_id, role) VALUES (1, 'ADMIN'), (2, 'USER');
 
 INSERT INTO users(user_id, username, password_hash, role_id) VALUES
     (1, 'bigboss', '$2b$12$SDdaCfTyTjNIfJYYbVxOKO4wM9TVkNuz1/O2X0ylXx2ila6b9bsWK', 1),

@@ -65,16 +65,16 @@ CREATE TABLE IF NOT EXISTS `movies` (
 
 -- Dumping data for table MovieLibrary_ManagementAPI.movies: ~0 rows (approximately)
 
--- Dumping structure for table MovieLibrary_ManagementAPI.roles
-CREATE TABLE IF NOT EXISTS `roles` (
+-- Dumping structure for table MovieLibrary_ManagementAPI.user_roles
+CREATE TABLE IF NOT EXISTS `user_roles` (
   `role_id` tinyint(3) unsigned NOT NULL,
   `role` varchar(20) NOT NULL,
   PRIMARY KEY (`role_id`),
   UNIQUE KEY `uq_role` (`role`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
--- Dumping data for table MovieLibrary_ManagementAPI.roles: ~0 rows (approximately)
-INSERT INTO `roles` (`role_id`, `role`) VALUES
+-- Dumping data for table MovieLibrary_ManagementAPI.user_roles: ~0 rows (approximately)
+INSERT INTO `user_roles` (`role_id`, `role`) VALUES
 	(1, 'ADMIN'),
 	(2, 'USER');
 
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `uq_username` (`username`),
   KEY `FK_user_has_role` (`role_id`),
-  CONSTRAINT `FK_user_has_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`),
+  CONSTRAINT `FK_user_has_role` FOREIGN KEY (`role_id`) REFERENCES `user_roles` (`role_id`),
   CONSTRAINT `chck_username_not_empty` CHECK (char_length(trim(`username`)) >= 1),
   CONSTRAINT `chck_pass_hash_not_empty` CHECK (char_length(trim(`password_hash`)) >= 1)
 ) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;

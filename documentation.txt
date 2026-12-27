@@ -27,3 +27,8 @@ This keeps the code small, and a new error needs no new handler.
 The downside is that the error classes depend on HTTP concepts.
 
 
+Directors are sent by name:
+    When a movie is saved, the API looks up the director and creates one if none exists.
+This lets an admin add a movie in a single request, with no separate director endpoints.
+The downside is that a misspelled name creates a duplicate director.
+Accepting a director ID would prevent this, but would require endpoints to create and list directors and extra client requests.

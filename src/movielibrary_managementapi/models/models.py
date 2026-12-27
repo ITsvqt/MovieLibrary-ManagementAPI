@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, Field, StringConstraints, AfterValidator, field_validator, model_validator
 from typing import Annotated
-
+from models.enums import UserRole
 from datetime import date, datetime, timezone, timedelta
 
 
@@ -61,7 +61,7 @@ ReleaseDate = Annotated[
 
 Rating = Annotated[
     float,
-    Field(ge=0, examples=[8.5], description="Movie Rating From 'API-name' API")
+    Field(ge=0, le=10, examples=[8.5], description="Movie Rating From 'API-name' API")
 ]
 
 
@@ -75,17 +75,17 @@ Rating = Annotated[
 # -- --- --- IN --- --- -- ## -- --- --- IN --- --- -- #
 # -- --- --- IN --- --- -- ## -- --- --- IN --- --- -- #
 
-def DirectorIn(BaseModel):
+class DirectorIn(BaseModel):
     name: DirectorName
    
     
-def MovieIn(BaseModel):
+class MovieIn(BaseModel):
     title: MovieTitle
     release_date: ReleaseDate
     director_id: PositiveId
     
     
-def MovieUpdate(BaseModel):
+class MovieUpdate(BaseModel):
     title: MovieTitle | None = Field(default=None, examples=[""])
     release_date: ReleaseDate | None = Field(default=None, examples=[""])
     director_id: PositiveId | None = Field(default=None, examples=[""])
@@ -115,22 +115,30 @@ def MovieUpdate(BaseModel):
 # -- --- --- OUT --- --- -- ## -- --- --- OUT --- --- -- #
 # -- --- --- OUT --- --- -- ## -- --- --- OUT --- --- -- #
 
-def DirectorOut(BaseModel):
+class AuthTokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    
+class UserMeOut(BaseModel):
+    username: str
+    user_role: UserRole
+
+class DirectorOut(BaseModel):
     director_id: PositiveId
     name: DirectorName
     
-def DirectorWithMoviesOut(DirectorOut):
-    moovies: list[MovieOutShort]
+class DirectorWithMoviesOut(DirectorOut):
+    movies: list[MovieOutShort]
     
-def MovieOutShort(BaseModel):
+class MovieOutShort(BaseModel):
     movie_id: PositiveId
     title: MovieTitle
     rating: Rating
 
 
-def MovieOutFull(BaseModel):
+class MovieOutFull(BaseModel):
     movie_id: PositiveId
     title: MovieTitle
     release_date: ReleaseDate
-    raing: Rating
+    rating: Rating
     director: DirectorOut

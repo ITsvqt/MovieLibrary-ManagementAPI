@@ -12,7 +12,7 @@ CREATE TABLE enrichment_statuses(
     CONSTRAINT uq_enrichment_status UNIQUE (enrichment_status)
 );
 
-CREATE TABLE roles(
+CREATE TABLE user_roles(
     role_id TINYINT UNSIGNED,
     role VARCHAR(20) NOT NULL,
 
@@ -31,7 +31,7 @@ CREATE TABLE users(
 
     CONSTRAINT FK_user_has_role
         FOREIGN KEY(role_id)
-        REFERENCES roles(role_id),
+        REFERENCES user_roles(role_id),
 
     CONSTRAINT chck_username_not_empty
         CHECK (CHAR_LENGTH(TRIM(username)) >= 1),

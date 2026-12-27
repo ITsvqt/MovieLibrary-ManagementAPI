@@ -11,7 +11,7 @@ from models.enums import UserRole
 
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/sessions", auto_error=False)
 
 
 def authenticate(token: str | None = Depends(oauth2_scheme)):
