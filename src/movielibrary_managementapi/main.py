@@ -27,6 +27,7 @@ RELOAD_SERVER = True
 DEBUG = False
 
 from routers.api.authentication_router import authentication_router
+from routers.api.directors_router import directors_router
 
 
 @asynccontextmanager
@@ -39,6 +40,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.add_api_route("/",lambda: {"message":"Movie Library API"}, methods = ["GET"], name="homepage", summary="Homepage", tags=["General"])
 app.include_router(authentication_router)
+app.include_router(directors_router)
 register_api_exception_handlers(app)
 
 

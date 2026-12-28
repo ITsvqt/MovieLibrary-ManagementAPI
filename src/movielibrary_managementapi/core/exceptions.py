@@ -8,7 +8,7 @@ class AppError(Exception):
     """500 Base class for application errors intended for global exception handling."""
     status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
 
-    def __init__(self, message: str):
+    def __init__(self, message: str ="Error occured."):
         super().__init__(message)
         self.message = message
 
@@ -41,6 +41,8 @@ class AccessTokenExpiredError(AuthenticationError):
 class AccessTokenInvalidError(AuthenticationError):
     pass
 
+class RefferenceNotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
 
 class AuthorizationError(AppError):
     status_code = status.HTTP_403_FORBIDDEN

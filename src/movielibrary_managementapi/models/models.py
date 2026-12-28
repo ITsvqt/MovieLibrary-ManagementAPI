@@ -127,13 +127,36 @@ class DirectorOut(BaseModel):
     director_id: PositiveId
     name: DirectorName
     
+    @classmethod
+    def from_query_result(cls, id: int, name: str):
+        return cls(
+            director_id = id,
+            name = name
+        )
+    
 class DirectorWithMoviesOut(DirectorOut):
     movies: list[MovieOutShort]
     
+    @classmethod
+    def from_query_result(cls, id, name, movies):
+        return cls(
+            director_id = id,
+            name = name,
+            movies = movies
+        )
+        
 class MovieOutShort(BaseModel):
     movie_id: PositiveId
     title: MovieTitle
     rating: Rating
+    
+    @classmethod
+    def from_query_result(cls, id, title, rating):
+        return cls(
+            movie_id = id,
+            title = title,
+            rating = rating
+        )
 
 
 class MovieOutFull(BaseModel):

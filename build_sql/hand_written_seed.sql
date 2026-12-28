@@ -32,3 +32,28 @@ INSERT INTO users(user_id, username, password_hash, role_id) VALUES
     (24, 'mikerchip', '$2b$12$fOM3NWhmAnjaPocXifKGD.WWUeNzgtOGMWXtPBI5S/rs2hRP0OadW', 2),
     (25, 'neva_enouh_pesho', '$2b$12$TkNAdaKSrb8IEh3YjCbbg.O3/8938GE35goH2tGh2t9f20Eh/bluq', 2)
 ;
+
+
+
+INSERT INTO movies (
+    title,
+    release_year,
+    director_id,
+    rating
+)
+VALUES
+    ('The Shawshank Redemption', 1994, 1, 9.3),
+    ('The Green Mile', 1999, 1, 8.6),
+    ('The Mist', 2007, 1, 7.1),
+    ('The Godfather', 1972, 5, 9.2),
+    ('The Godfather Part II', 1974, 5, 9.0),
+    ('Apocalypse Now', 1979, 5, 8.4),
+    ('The Dark Knight', 2008, 6, 9.0),
+    ('Inception', 2010, 6, 8.8),
+    ('Interstellar', 2014, 6, 8.7),
+    ('Dunkirk', 2017, 6, 7.8),
+    ('Pulp Fiction', 1994, 7, 8.9),
+    ('Kill Bill: Volume 1', 2003, 7, 8.2),
+    ('The Prestige', 2006, 6, 8.5),
+    ('Memento', 2000, 6, 8.4),
+    ('Insomnia', 2002, 6, 7.2);
