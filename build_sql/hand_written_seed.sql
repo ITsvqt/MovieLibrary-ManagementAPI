@@ -65,8 +65,7 @@ VALUES
 ;
 
 
--- Seed movies
--- enrichment_status_id defaults to 1
+
 INSERT INTO
     movies (title, release_year, director_id, rating)
 VALUES

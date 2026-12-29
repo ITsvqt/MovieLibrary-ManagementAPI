@@ -57,7 +57,7 @@ CREATE TABLE movies(
 	movie_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     title VARCHAR(128) NOT NULL,
     release_year SMALLINT UNSIGNED NOT NULL,
-    director_id INT UNSIGNED,
+    director_id INT UNSIGNED DEFAULT NULL,
     rating DECIMAL(3,1) DEFAULT NULL,
     enrichment_status_id TINYINT UNSIGNED NOT NULL DEFAULT 1,
     
