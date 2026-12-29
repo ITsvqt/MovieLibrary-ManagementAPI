@@ -26,9 +26,20 @@ CREATE TABLE IF NOT EXISTS `directors` (
   PRIMARY KEY (`director_id`),
   UNIQUE KEY `uq_director_name` (`director_name`),
   CONSTRAINT `chck_director_name_not_empty` CHECK (char_length(trim(`director_name`)) >= 1)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Dumping data for table MovieLibrary_ManagementAPI.directors: ~0 rows (approximately)
+INSERT INTO `directors` (`director_id`, `director_name`) VALUES
+	(1, 'Christopher Nolan'),
+	(2, 'Steven Spielberg'),
+	(3, 'Quentin Tarantino'),
+	(4, 'Martin Scorsese'),
+	(5, 'James Cameron'),
+	(6, 'Ridley Scott'),
+	(7, 'David Fincher'),
+	(8, 'Peter Jackson'),
+	(9, 'Denis Villeneuve'),
+	(10, 'Wes Anderson');
 
 -- Dumping structure for table MovieLibrary_ManagementAPI.enrichment_statuses
 CREATE TABLE IF NOT EXISTS `enrichment_statuses` (
@@ -49,7 +60,7 @@ INSERT INTO `enrichment_statuses` (`enrichment_status_id`, `enrichment_status`) 
 CREATE TABLE IF NOT EXISTS `movies` (
   `movie_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(128) NOT NULL,
-  `release_year` smallint(5) unsigned DEFAULT NULL,
+  `release_year` smallint(5) unsigned NOT NULL,
   `director_id` int(10) unsigned DEFAULT NULL,
   `rating` decimal(3,1) DEFAULT NULL,
   `enrichment_status_id` tinyint(3) unsigned NOT NULL DEFAULT 1,
@@ -61,9 +72,38 @@ CREATE TABLE IF NOT EXISTS `movies` (
   CONSTRAINT `FK_movie_has_enr_status` FOREIGN KEY (`enrichment_status_id`) REFERENCES `enrichment_statuses` (`enrichment_status_id`),
   CONSTRAINT `chck_title_not_empty` CHECK (char_length(trim(`title`)) >= 1),
   CONSTRAINT `chck_rating_range` CHECK (`rating` between 0 and 10)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Dumping data for table MovieLibrary_ManagementAPI.movies: ~0 rows (approximately)
+INSERT INTO `movies` (`movie_id`, `title`, `release_year`, `director_id`, `rating`, `enrichment_status_id`) VALUES
+	(1, 'Inception', 2010, 1, 8.8, 1),
+	(2, 'Interstellar', 2014, 1, 8.7, 1),
+	(3, 'The Dark Knight', 2008, 1, 9.0, 1),
+	(4, 'Oppenheimer', 2023, 1, 8.3, 1),
+	(5, 'Jurassic Park', 1993, 2, 8.2, 1),
+	(6, 'Schindlers List', 1993, 2, 9.0, 1),
+	(7, 'Saving Private Ryan', 1998, 2, 8.6, 1),
+	(8, 'Pulp Fiction', 1994, 3, 8.9, 1),
+	(9, 'Django Unchained', 2012, 3, 8.4, 1),
+	(10, 'Goodfellas', 1990, 4, 8.7, 1),
+	(11, 'The Departed', 2006, 4, 8.5, 1),
+	(12, 'Taxi Driver', 1976, 4, 8.2, 1),
+	(13, 'The Wolf of Wall Street', 2013, 4, 8.2, 1),
+	(14, 'Shutter Island', 2010, 4, 8.2, 1),
+	(15, 'Titanic', 1997, 5, 7.9, 1),
+	(16, 'Gladiator', 2000, 6, 8.5, 1),
+	(17, 'Alien', 1979, 6, 8.5, 1),
+	(18, 'Blade Runner', 1982, 6, 8.1, 1),
+	(19, 'Fight Club', 1999, 7, 8.8, 1),
+	(20, 'Se7en', 1995, 7, 8.6, 1),
+	(21, 'The Lord of the Rings The Fellowship of the Ring', 2001, 8, 8.8, 1),
+	(22, 'The Lord of the Rings The Two Towers', 2002, 8, 8.8, 1),
+	(23, 'The Lord of the Rings The Return of the King', 2003, 8, 9.0, 1),
+	(24, 'King Kong', 2005, 8, 7.2, 1),
+	(25, 'Arrival', 2016, 9, 7.9, 1),
+	(26, 'Dune', 2021, 9, 8.0, 1),
+	(27, 'The Grand Budapest Hotel', 2014, 10, 8.1, 1),
+	(28, 'Fantastic Mr Fox', 2009, 10, 7.9, 1);
 
 -- Dumping structure for table MovieLibrary_ManagementAPI.user_roles
 CREATE TABLE IF NOT EXISTS `user_roles` (

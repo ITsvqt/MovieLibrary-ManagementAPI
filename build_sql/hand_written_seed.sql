@@ -1,11 +1,25 @@
 
-INSERT INTO enrichment_statuses (enrichment_status_id, enrichment_status) VALUES
-    (1, 'pending'), (2, 'completed'), (3, 'not_found'), (4, 'failed');
+INSERT INTO 
+    enrichment_statuses (enrichment_status_id, enrichment_status)
+VALUES
+    (1, 'pending'),
+    (2, 'completed'),
+    (3, 'not_found'),
+    (4, 'failed')`
+;
 
 
-INSERT INTO user_roles (role_id, role) VALUES (1, 'ADMIN'), (2, 'USER');
+INSERT INTO 
+    user_roles (role_id, role)
+VALUES 
+    (1, 'ADMIN'),
+    (2, 'USER')
+;
 
-INSERT INTO users(user_id, username, password_hash, role_id) VALUES
+
+INSERT INTO 
+    users(user_id, username, password_hash, role_id)
+VALUES
     (1, 'bigboss', '$2b$12$SDdaCfTyTjNIfJYYbVxOKO4wM9TVkNuz1/O2X0ylXx2ila6b9bsWK', 1),
     (2, 'shahov_boss', '$2b$12$iSJB2lXfS47/FBhetqoaA.H3rIjEfaYDq1b61RWdlFjp4ySytATvq', 1),
     (3, 'fang_boss', '$2b$12$0TOxQtx9zyDoZM8fg8wWDuLSW6I9/pI7OI6J6cdPVEJDIijBo9P.u', 1),
@@ -34,13 +48,80 @@ INSERT INTO users(user_id, username, password_hash, role_id) VALUES
 ;
 
 
+-- Seed directors
+INSERT INTO 
+    directors (director_name)
+VALUES
+    ('Christopher Nolan'),
+    ('Steven Spielberg'),
+    ('Quentin Tarantino'),
+    ('Martin Scorsese'),
+    ('James Cameron'),
+    ('Ridley Scott'),
+    ('David Fincher'),
+    ('Peter Jackson'),
+    ('Denis Villeneuve'),
+    ('Wes Anderson')
+;
 
-INSERT INTO movies (
-    title,
-    release_year,
-    director_id,
-    rating
-)
+
+-- Seed movies
+-- enrichment_status_id defaults to 1
+INSERT INTO
+    movies (title, release_year, director_id, rating)
+VALUES
+    -- Christopher Nolan 
+    ('Inception', 2010, 1, 8.8),
+    ('Interstellar', 2014, 1, 8.7),
+    ('The Dark Knight', 2008, 1, 9.0),
+    ('Oppenheimer', 2023, 1, 8.3),
+
+    -- Steven Spielberg 
+    ('Jurassic Park', 1993, 2, 8.2),
+    ('Schindlers List', 1993, 2, 9.0),
+    ('Saving Private Ryan', 1998, 2, 8.6),
+
+    -- Quentin Tarantino 
+    ('Pulp Fiction', 1994, 3, 8.9),
+    ('Django Unchained', 2012, 3, 8.4),
+
+    -- Martin Scorsese 
+    ('Goodfellas', 1990, 4, 8.7),
+    ('The Departed', 2006, 4, 8.5),
+    ('Taxi Driver', 1976, 4, 8.2),
+    ('The Wolf of Wall Street', 2013, 4, 8.2),
+    ('Shutter Island', 2010, 4, 8.2),
+
+    -- James Cameron
+    ('Titanic', 1997, 5, 7.9),
+
+    -- Ridley Scott 
+    ('Gladiator', 2000, 6, 8.5),
+    ('Alien', 1979, 6, 8.5),
+    ('Blade Runner', 1982, 6, 8.1),
+
+    -- David Fincher 
+    ('Fight Club', 1999, 7, 8.8),
+    ('Se7en', 1995, 7, 8.6),
+
+    -- Peter Jackson 
+    ('The Lord of the Rings The Fellowship of the Ring', 2001, 8, 8.8),
+    ('The Lord of the Rings The Two Towers', 2002, 8, 8.8),
+    ('The Lord of the Rings The Return of the King', 2003, 8, 9.0),
+    ('King Kong', 2005, 8, 7.2),
+
+    -- Denis Villeneuve 
+    ('Arrival', 2016, 9, 7.9),
+    ('Dune', 2021, 9, 8.0),
+
+    -- Wes Anderson 
+    ('The Grand Budapest Hotel', 2014, 10, 8.1),
+    ('Fantastic Mr Fox', 2009, 10, 7.9)
+;
+
+################# OLD MOVIES SEED
+INSERT INTO 
+    movies (title, release_year, director_id, rating)
 VALUES
     ('The Shawshank Redemption', 1994, 1, 9.3),
     ('The Green Mile', 1999, 1, 8.6),
@@ -56,4 +137,6 @@ VALUES
     ('Kill Bill: Volume 1', 2003, 7, 8.2),
     ('The Prestige', 2006, 6, 8.5),
     ('Memento', 2000, 6, 8.4),
-    ('Insomnia', 2002, 6, 7.2);
+    ('Insomnia', 2002, 6, 7.2)
+;
+
