@@ -2,8 +2,8 @@
 from data.database import insert_query, read_query
 
 
-def get_director_by_name(director_name: str) -> list[tuple]:
-    
+def get_director_by_name(director_name: str) -> list[tuple] | list:
+    """Empty list means director not found by (param[0]: director_name)"""
     return read_query(
         """
         SELECT
@@ -18,7 +18,7 @@ def get_director_by_name(director_name: str) -> list[tuple]:
     )
 
 def insert_director(director_name: str) -> int:
-    """Insert new director and return the generated id."""
+    """Try Insert new director and return the generated id."""
     
     return insert_query(
         """

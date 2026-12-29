@@ -11,7 +11,7 @@ from core.dependencies import authenticate
 authentication_router = APIRouter(prefix="/sessions", tags=["Sessions"])
 
 
-@authentication_router.post(path="", response_model=AuthTokenOut)
+@authentication_router.post(path="/", response_model=AuthTokenOut)
 def login(username: str = Form(), password: SecretStr = Form()):
     
     access_token = authentication_service.login(username, password.get_secret_value())

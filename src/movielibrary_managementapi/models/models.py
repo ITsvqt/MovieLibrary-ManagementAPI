@@ -21,15 +21,15 @@ Requirements
 # -   Custom Types – Using the annotated pattern
 # ------------------------------------------------------------------------
 
-def _within_one_year(value: date) -> date:
+def _within_three_years(year: int) -> int:
     """
-    Ensure the parsed `date` is within 365 days of today (UTC).
+    Reject release years more than 3 years after the current year.
     Runs as an `AfterValidator` so the cutoff evaluates per request instead of freezing at startup.
     """
-    today_utc = datetime.now(timezone.utc).date()
-    if value >= today_utc + timedelta(days=365):
-        raise ValueError("Release date must be within 1 year from today.")
-    return value
+    year_now = datetime.now(timezone.utc).year
+    if year > year_now + 3: 
+        raise ValueError("Release year must be within 3 years from current year.")
+    return year
 
 
 PositiveId = Annotated[
@@ -48,14 +48,14 @@ DirectorName = Annotated[
     StringConstraints(strip_whitespace=True, min_length=2, max_length=128)
 ]
 
-ReleaseDate = Annotated[
-    date,
+ReleaseYear = Annotated[
+    int,
     Field(
-        ge=date(1900, 1, 1), 
-        examples=[date(2001, 10, 16)],
-        description="Movie Realease Date"
+        ge=1900, 
+        examples=[1999],
+        description="Movie Release Year"
     ),
-    AfterValidator(_within_one_year)
+    AfterValidator(_within_three_years)
     
 ]
 
@@ -81,16 +81,23 @@ class DirectorIn(BaseModel):
     
 class MovieIn(BaseModel):
     title: MovieTitle
-    release_date: ReleaseDate
-    director_id: PositiveId
+    release_year: ReleaseYear
+    director_id: PositiveId | None = None
+    
+class MovieOutCreated(BaseModel):
+    movie_id: PositiveId
+    title: MovieTitle
+    release_year: ReleaseYear
+    director_id: PositiveId | None
+    rating: None = None
     
     
 class MovieUpdate(BaseModel):
     title: MovieTitle | None = Field(default=None, examples=[""])
-    release_date: ReleaseDate | None = Field(default=None, examples=[""])
+    release_year: ReleaseYear | None = Field(default=None, examples=[""])
     director_id: PositiveId | None = Field(default=None, examples=[""])
     
-    @field_validator("title", "release_date", "director_id", mode="before")
+    @field_validator("title", "release_year", "director_id", mode="before")
     @classmethod
     def empty_string_to_none(cls, value):
         if isinstance(value, str) and not value.strip():
@@ -99,7 +106,7 @@ class MovieUpdate(BaseModel):
     
     @model_validator(mode="after")
     def at_least_one_field(self):
-        if all(value is None for value in (self.title, self.release_date, self.director_id)):
+        if all(value is None for value in (self.title, self.release_year, self.director_id)):
             raise ValueError("At least one field is required to Update.")
         return self
     
@@ -119,9 +126,11 @@ class AuthTokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     
+    
 class UserMeOut(BaseModel):
     username: str
     user_role: UserRole
+
 
 class DirectorOut(BaseModel):
     director_id: PositiveId
@@ -134,6 +143,7 @@ class DirectorOut(BaseModel):
             name = name
         )
     
+    
 class DirectorWithMoviesOut(DirectorOut):
     movies: list[MovieOutShort]
     
@@ -145,10 +155,24 @@ class DirectorWithMoviesOut(DirectorOut):
             movies = movies
         )
         
-class MovieOutShort(BaseModel):
+        
+class MovieOutCreated(BaseModel):
+    """Returned when creating new movie."""
+    
     movie_id: PositiveId
     title: MovieTitle
-    rating: Rating
+    release_year: ReleaseYear
+    director_id: PositiveId | None
+    rating: None = None
+
+        
+        
+class MovieOutShort(BaseModel):
+    """Returned when listing directors with a list of his movies."""
+    
+    movie_id: PositiveId
+    title: MovieTitle
+    rating: Rating | None
     
     @classmethod
     def from_query_result(cls, id, title, rating):
@@ -160,8 +184,10 @@ class MovieOutShort(BaseModel):
 
 
 class MovieOutFull(BaseModel):
+    """Returned when requesting movies by id."""
+    
     movie_id: PositiveId
     title: MovieTitle
-    release_date: ReleaseDate
-    rating: Rating
-    director: DirectorOut
+    release_year: ReleaseYear
+    rating: Rating | None
+    director: DirectorOut | None

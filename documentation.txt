@@ -13,6 +13,12 @@ so a bug or a leaked password could affect much more than the movie data.
 A safer setup would use a separate account limited to reading, adding, changing
 and deleting rows in the movie database.
 
+Database data:
+    When inserting in tables with unique constraints, run a preemptive select to avoid
+generating unused ids by the auto_increment. Also handle failed inserts in case of concurent requests.
+
+
+
 
 Authentication & Authorization:
 The role is fixed until the token expires:

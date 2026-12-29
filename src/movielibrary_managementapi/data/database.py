@@ -8,6 +8,7 @@ from mariadb.connections import Connection
 from core.config import settings
 from core.exceptions import (
     UniqueConstraintError,
+    ForeignKeyConstraintError,
     DatabaseError,
     DatabaseUnavailableError
 )
@@ -36,6 +37,8 @@ def _get_connection() -> Iterator[Connection]:
     except Error as e:
         if e.errno == 1062:
             raise UniqueConstraintError() from e
+        if e.errno == 1452:
+            raise ForeignKeyConstraintError() from e
         if e.errno in (2002, 2003, 2006, 2013):
             raise DatabaseUnavailableError() from e
         

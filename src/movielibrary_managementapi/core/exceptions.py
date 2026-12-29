@@ -41,7 +41,7 @@ class AccessTokenExpiredError(AuthenticationError):
 class AccessTokenInvalidError(AuthenticationError):
     pass
 
-class RefferenceNotFoundError(AppError):
+class ReferenceNotFoundError(AppError):
     status_code = status.HTTP_404_NOT_FOUND
 
 class AuthorizationError(AppError):
@@ -49,6 +49,9 @@ class AuthorizationError(AppError):
     
 class UniqueConstraintError(AppError):
     status_code = status.HTTP_409_CONFLICT
+    
+class ForeignKeyConstraintError(AppError):
+    pass
     
 class DatabaseUnavailableError(AppError):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE

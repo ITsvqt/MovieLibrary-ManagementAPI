@@ -1,15 +1,18 @@
 
-from core.exceptions import UniqueConstraintError, RefferenceNotFoundError
+from core.exceptions import UniqueConstraintError, ReferenceNotFoundError
 from models.models import DirectorIn, DirectorOut, DirectorWithMoviesOut, MovieOutShort
 from repositories import directors_repository
 
 
 
 def create_director(new_director: DirectorIn) -> DirectorOut:
-    """Try create new director in the database and raise UniqueConstraintError if he already exists."""
+    """Try create new director in the database and 
+    raise UniqueConstraintError(for colummn: director_name) if he already exists."""
     
     director_name = new_director.name
-    director_with_name_already_exists_error = UniqueConstraintError(f"Director \'{director_name}\' already exists!")
+    director_with_name_already_exists_error = UniqueConstraintError(
+        f"Director \'{director_name}\' already exists!"
+    )
 
     #check before trying to insert , to skil id generations
     if directors_repository.get_director_by_name(director_name):
@@ -18,7 +21,7 @@ def create_director(new_director: DirectorIn) -> DirectorOut:
     try:
         generated_id = directors_repository.insert_director(director_name)
     except UniqueConstraintError as e:
-        director_with_name_already_exists_error
+        raise director_with_name_already_exists_error from e
     
     
     return DirectorOut.from_query_result(generated_id, director_name)
@@ -41,7 +44,7 @@ def get_director_with_movies(id: int) -> DirectorWithMoviesOut:
     query_result = directors_repository.get_director_full(id)
     
     if not query_result:
-        raise RefferenceNotFoundError(f"Director id \'{id}\' not found!")
+        raise ReferenceNotFoundError(f"Director id \'{id}\' not found!")
     
     director_id, name = query_result[0][0:2]
     movies = []

@@ -94,10 +94,10 @@ def decode_access_token(token: str) -> dict:
             options={"require":["user_id", "username", "role", "exp"]}
         )
         
-    except jwt_exceptions.ExpiredSignatureError:
-        raise exceptions.AccessTokenExpiredError("JWT access token expired!")
-    except jwt_exceptions.InvalidTokenError:
-        raise exceptions.AccessTokenInvalidError("Received JWT is corrupted or forged!")
+    except jwt_exceptions.ExpiredSignatureError as e:
+        raise exceptions.AccessTokenExpiredError("JWT access token expired!") from e
+    except jwt_exceptions.InvalidTokenError as e:
+        raise exceptions.AccessTokenInvalidError("Received JWT is corrupted or forged!") from e
         
     return payload
 

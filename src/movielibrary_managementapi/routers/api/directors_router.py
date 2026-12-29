@@ -7,14 +7,15 @@ from core.dependencies import require_admin
 directors_router = APIRouter(prefix="/api/directors", tags=["Directors"])
 
 
-@directors_router.post("", response_model=DirectorOut, status_code = status.HTTP_201_CREATED)
+
+# -------- -- Endpoints -- --------
+
+@directors_router.post("/", response_model=DirectorOut, status_code = status.HTTP_201_CREATED)
 def add_director(new_director: DirectorIn, _ = Depends(require_admin)):
-    return directors_service.create_director(new_director)
-    
+    return directors_service.create_director(new_director)    
     
 
-
-@directors_router.get("", response_model=list[DirectorOut])
+@directors_router.get("/", response_model=list[DirectorOut])
 def all_directors(director_name: str | None = None):
     return directors_service.get_all_directors(director_name)
 
