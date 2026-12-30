@@ -172,13 +172,15 @@ class MovieOutShort(BaseModel):
     
     movie_id: PositiveId
     title: MovieTitle
+    release_year: ReleaseYear
     rating: Rating | None
     
     @classmethod
-    def from_query_result(cls, id, title, rating):
+    def from_query_result(cls, id, title, release_year, rating):
         return cls(
             movie_id = id,
             title = title,
+            release_year = release_year,
             rating = rating
         )
 
@@ -191,3 +193,22 @@ class MovieOutFull(BaseModel):
     release_year: ReleaseYear
     rating: Rating | None
     director: DirectorOut | None
+    
+    @classmethod
+    def from_query_result(
+        cls,
+        id: int,
+        title: str,
+        release_year: int,
+        rating: float | None,
+        director: DirectorOut | None
+    ):
+        return cls(
+            movie_id=id,
+            title=title,
+            release_year=release_year,
+            rating=rating,
+            director=director
+        )
+        
+    

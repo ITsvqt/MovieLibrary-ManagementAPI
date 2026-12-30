@@ -22,6 +22,6 @@ def all_directors(director_name: str | None = None):
 
 @directors_router.get("/{id}", response_model=DirectorWithMoviesOut)
 def get_director_by_id(id: int):
-    return directors_service.get_director_with_movies(id)
+    return directors_service.get_director_with_movies_by_id(id)
 
 

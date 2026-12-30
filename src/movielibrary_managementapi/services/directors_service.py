@@ -36,12 +36,12 @@ def get_all_directors(filter_by_name: str | None) -> list[DirectorOut]:
         for row in query_result
     ]
     
+   
     
-    
-def get_director_with_movies(id: int) -> DirectorWithMoviesOut:
+def get_director_with_movies_by_id(id: int) -> DirectorWithMoviesOut:
     """Get director with a list of his movies."""
     
-    query_result = directors_repository.get_director_full(id)
+    query_result = directors_repository.get_director_with_movies(id)
     
     if not query_result:
         raise ReferenceNotFoundError(f"Director id \'{id}\' not found!")

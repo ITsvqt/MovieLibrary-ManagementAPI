@@ -1,5 +1,5 @@
-from data.database import read_query, insert_query
-
+from data.database import read_query, insert_query, delete_query
+from models.enums import SortOrder
 
 
 def get_movie_by_title_and_release_year(title: str, release_year: int) -> list[tuple] | list:
@@ -16,7 +16,8 @@ def get_movie_by_title_and_release_year(title: str, release_year: int) -> list[t
         FROM
             movies
         WHERE
-            title = ?
+            title = ?ease_year, director_id)
+    )
             AND release_year = ?
         """,
         (title, release_year)
@@ -37,4 +38,73 @@ def insert_movie(title: str, release_year: int, director_id: int | None) -> int:
             (?,?,?)
         """,
         (title, release_year, director_id)
+    )
+    
+    
+def get_movie_by_id(movie_id: int)-> list[tuple] | list:
+    """Empty list means movie not found by (param[0]: movie_id)"""
+    
+    return read_query(
+        """
+        SELECT
+            m.movie_id,
+            m.title,
+            m.release_year,
+            m.rating,
+            d.director_id,
+            d.director_name
+        FROM
+            movies m
+        LEFT JOIN 
+            directors d
+            ON d.director_id = m.director_id
+        WHERE
+            m.movie_id = ?
+        """,
+        (movie_id, )
+    )
+    
+def search_movies(
+    filter_by_title: str | None,
+    sort_rating: SortOrder | None
+) -> list[tuple]:
+    """Return all movies from the database, and
+    optinaly filter by title as wildcard, and
+    sort by rating(asc/desc) while always putting null ratings last"""
+
+    sql = """
+        SELECT
+            movie_id,
+            title,
+            release_year,
+            rating
+        FROM
+            movies
+    """
+    params = tuple()
+    
+    if filter_by_title:
+        sql += " WHERE title LIKE ?"
+        params = (f"%{filter_by_title}%", )
+        
+    if sort_rating:
+        sql += f" ORDER BY rating is NULL, rating {sort_rating}"
+        
+    return read_query(
+        sql, params
+    )
+    
+    
+def delete_movie(movie_id: int) -> bool:
+    """Returns whether the movie with id(param[0]) was deleted"""
+    
+    return delete_query(
+        """
+        DELETE FROM
+            movies
+        WHERE
+            movie_id = ?
+        """,
+        (movie_id, )
+        
     )

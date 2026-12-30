@@ -55,7 +55,7 @@ def search_directors(filter_by_name: str | None) -> list[tuple]:
     )
     
 
-def get_director_full(id: int) -> list[tuple] | None:
+def get_director_with_movies(id: int) -> list[tuple] | None:
     
     return read_query( 
     """
@@ -64,6 +64,7 @@ def get_director_full(id: int) -> list[tuple] | None:
         d.director_name,
         m.movie_id,
         m.title,
+        m.release_year,
         m.rating
     FROM 
         directors d
