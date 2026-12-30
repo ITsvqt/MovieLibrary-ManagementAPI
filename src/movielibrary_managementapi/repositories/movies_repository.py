@@ -1,4 +1,4 @@
-from data.database import read_query, insert_query, delete_query
+from data.database import read_query, insert_query, delete_query, update_query
 from models.enums import SortOrder
 
 
@@ -107,4 +107,35 @@ def delete_movie(movie_id: int) -> bool:
         """,
         (movie_id, )
         
+    )
+    
+def update_movie(movie_id: int, changes: dict) -> bool:
+    """Returns wheter any rows were affected"""
+    
+    if not changes:
+        return False
+    
+    set_parts = []
+    params = []
+    
+    # Columns for SET clause
+    for column, value in changes.items():
+        set_parts.append(f"{column} = ?")
+        params.append(value)
+
+    # Last param for WHERE clause
+    params.append(movie_id)
+    
+    set_clause = ", ".join(set_parts)
+
+    return update_query(
+        f"""
+        UPDATE
+            movies
+        SET
+            {set_clause}
+        WHERE
+            movie_id = ?
+        """,
+        tuple(params)
     )

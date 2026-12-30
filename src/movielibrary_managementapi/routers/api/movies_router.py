@@ -1,5 +1,5 @@
 from fastapi import APIRouter, status, Depends
-from models.models import MovieIn, MovieOutShort, MovieOutFull
+from models.models import MovieIn, MovieOutShort, MovieOutFull, MovieUpdate
 from core.dependencies import require_admin, authenticate
 from services import movies_service
 from models.enums import SortOrder
@@ -29,9 +29,9 @@ def get_movie(id: int, _ = Depends(authenticate)):
     return movies_service.get_movie_by_id(id)
 
 
-@movies_router.patch("/{id}")
-def update_movie(_ = Depends(require_admin)):
-    pass
+@movies_router.patch("/{id}", response_model=MovieOutFull)
+def update_movie(id: int, update_data: MovieUpdate, _ = Depends(require_admin)):
+    return movies_service.update_movie_by_id(id, update_data)
 
 
 @movies_router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)

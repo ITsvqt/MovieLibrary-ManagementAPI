@@ -49,14 +49,17 @@ def _get_connection() -> Iterator[Connection]:
 
 
 
-def read_query(sql: str, sql_params=()):
+def read_query(sql: str, sql_params=()) -> list[tuple] | list:
+    """Returns list[tuple] where the tuple is 1 database row, or
+    empty list for empty result"""
     with _get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(sql, sql_params)
 
         return list(cursor)
 
-def insert_query(sql: str, sql_params=()):
+def insert_query(sql: str, sql_params=()) -> int:
+    """Returns the generated_id"""
     with _get_connection() as conn:
         cursor=conn.cursor()
         cursor.execute(sql, sql_params)
@@ -65,6 +68,7 @@ def insert_query(sql: str, sql_params=()):
         return cursor.lastrowid
 
 def update_query(sql:str, sql_params=()) -> bool:
+    """Returns if any rows were updated"""
     with _get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(sql, sql_params)
@@ -74,6 +78,7 @@ def update_query(sql:str, sql_params=()) -> bool:
         return changed
 
 def delete_query(sql: str, sql_params=()) -> bool:
+    """Returns if any rows were deleted"""
     with _get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(sql, sql_params)

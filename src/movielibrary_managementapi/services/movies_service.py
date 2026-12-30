@@ -1,4 +1,4 @@
-from models.models import DirectorOut, MovieIn, MovieOutFull, MovieOutShort, MovieOutCreated, MovieOutCreated
+from models.models import DirectorOut, MovieIn, MovieOutFull, MovieOutShort, MovieOutCreated, MovieOutCreated, MovieUpdate
 from repositories import movies_repository
 from core.exceptions import (
     UniqueConstraintError,
@@ -6,7 +6,6 @@ from core.exceptions import (
     ReferenceNotFoundError
 )
 from models.enums import SortOrder
-
 
 
 def create_movie(new_movie: MovieIn) -> MovieOutCreated:
@@ -63,6 +62,7 @@ def get_movie_by_id(movie_id: int) -> MovieOutFull:
         director_model
     )
     
+    
 def get_all_movies(
     filter_by_name: str | None,
     sort_rating: SortOrder | None
@@ -75,7 +75,33 @@ def get_all_movies(
         for row in query_result
     ]
     
+    
 def delete_movie(movie_id: int):
     
     if not movies_repository.delete_movie(movie_id):
         raise ReferenceNotFoundError(f"Movie with id \'{movie_id}\' not found.")
+
+
+def update_movie_by_id(movie_id: int, update_data: MovieUpdate) -> MovieOutFull:
+    
+    changes = update_data.get_update_fields()
+    
+    if "title" in changes or "release_year" in changes:
+        changes["rating"] = None
+    
+    try:
+        movies_repository.update_movie(movie_id, changes)
+    except UniqueConstraintError as e:
+        # Extract the unique constraint violation combination for movie on update
+        movie = get_movie_by_id(movie_id)
+        title = changes.get("title", movie.title)
+        year = changes.get("release_year", movie.release_year)
+        raise UniqueConstraintError(
+            f"Movie \'{title}\' released in {year} already exists!"
+        ) from e
+    except ForeignKeyConstraintError as e:
+        raise ReferenceNotFoundError(f"Director \'{update_data.director_id}\' doesn\'t exist!") from e
+    
+    return get_movie_by_id(movie_id)
+
+

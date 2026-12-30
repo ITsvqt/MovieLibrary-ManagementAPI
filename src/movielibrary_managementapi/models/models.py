@@ -111,6 +111,7 @@ class MovieUpdate(BaseModel):
         return self
     
     def get_update_fields(self) -> dict:
+        """Returns requested field updates from the client's request"""
         return self.model_dump(
             exclude_unset = True,
             exclude_none = True
