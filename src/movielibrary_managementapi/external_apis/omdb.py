@@ -4,7 +4,7 @@ from core.exceptions import RatingLookupError
 from core.config import settings
 
 
-def fetch_rating(title: str, year: int) -> float | None:
+def fetch_rating(title: str, release_year: int) -> float | None:
     
     try:
         response = httpx.get(
@@ -12,7 +12,7 @@ def fetch_rating(title: str, year: int) -> float | None:
             params={
                 "apikey": settings.omdb_api_key.get_secret_value(),
                 "t": title,
-                "y": year
+                "y": release_year
             },
             timeout=5
         )

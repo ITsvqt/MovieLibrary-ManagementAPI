@@ -1,12 +1,16 @@
+import logging
 from models.models import DirectorOut, MovieIn, MovieOutFull, MovieOutShort, MovieOutCreated, MovieOutCreated, MovieUpdate
 from repositories import movies_repository
 from core.exceptions import (
     UniqueConstraintError,
     ForeignKeyConstraintError,
-    ReferenceNotFoundError
+    ReferenceNotFoundError,
+    RatingLookupError
 )
-from models.enums import SortOrder
+from models.enums import SortOrder, EnrichmentStatus
+from external_apis import omdb
 
+logger = logging.getLogger(__name__)
 
 def create_movie(new_movie: MovieIn) -> MovieOutCreated:
     """Try create new movie in the database or
@@ -105,3 +109,18 @@ def update_movie_by_id(movie_id: int, update_data: MovieUpdate) -> MovieOutFull:
     return get_movie_by_id(movie_id)
 
 
+def lookup_movie_rating(movie_id: int, title: str, release_year: int):
+
+    try:
+        rating = omdb.fetch_rating(title, release_year)
+    except RatingLookupError as e:
+        logger.warning(f"Rating lookup failed for movie {movie_id}: {e}")
+        movies_repository.update_movie_rating(movie_id, title, release_year, None, EnrichmentStatus.FAILED)
+        return
+
+    if rating is None:
+        movies_repository.update_movie_rating(movie_id, title, release_year, None, EnrichmentStatus.NOT_FOUND)
+        return
+    
+    movies_repository.update_movie_rating(movie_id, title, release_year, rating, EnrichmentStatus.COMPLETED)
+        
