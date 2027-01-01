@@ -50,3 +50,20 @@ All database errors are handled in one place:
 
 Directors are managed separately and movies refer to them by ID: 
     This avoids creating duplicate directors through typos while adding a movie, but requires extra endpoints and requests.
+
+
+#&#&#&#&#&#&#&#&#&#&#&#&#&#&
+#&#&       Logging      #&#&
+#&#&#&#&#&#&#&#&#&#&#&#&#&#&
+
+
+Database:
+    Only unexpected database errors are logged. 
+The log keeps the full details, while the client receives a general 500 error.
+Duplicate values, invalid references and an unavailable database are not logged.
+The client receives a specific error response for each.
+
+
+External API:
+    Failed rating lookups are logged as warnings with the movie ID and the cause,
+because they happen after the response has been sent.
