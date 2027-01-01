@@ -11,7 +11,7 @@ A failed lookup doesn't affect the request: the movie is still saved.
 
 ## Authentication & Authorization
 
-A user logs in at `/auth/login` with a username and password
+A user logs in at POST `/sessions` with a username and password
 and receives a JWT as a bearer token.
 The token is sent in the `Authorization` header of later requests.
 In Swagger, the **Authorize** button does this.
