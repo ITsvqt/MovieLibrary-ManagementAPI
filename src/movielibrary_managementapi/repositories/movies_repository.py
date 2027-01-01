@@ -139,3 +139,26 @@ def update_movie(movie_id: int, changes: dict) -> bool:
         """,
         tuple(params)
     )
+    
+def update_movie_rating(
+    movie_id: int,
+    title: str,
+    release_year: int,
+    rating: float | None,
+    enrichment_status: int
+):
+    update_query(
+        """
+        UPDATE
+            movies
+        SET
+            rating = COALESCE(?, rating),
+            enrichment_status_id = ?
+        WHERE
+            movie_id = ? AND
+            title = ? AND
+            release_year = ?
+        """,
+        (rating, enrichment_status, movie_id, title, release_year)
+        
+    )    
