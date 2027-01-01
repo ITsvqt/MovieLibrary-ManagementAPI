@@ -46,7 +46,7 @@ It needs no extra server or worker.
 Queued lookups are lost on restart, and failed ones aren't retried.
 
 
-###Database user:
+### Database user:
 
 For simplicity, the app connects to MariaDB as `root`.
 Root has full rights over the whole database server,
