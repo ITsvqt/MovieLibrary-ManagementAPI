@@ -3,6 +3,8 @@ from fastapi import Request, status, FastAPI
 from fastapi.responses import JSONResponse
 
 
+class RatingLookupError(Exception):
+    pass
 
 class AppError(Exception):
     """500 Base class for application errors intended for global exception handling."""

@@ -1,3 +1,12 @@
+#&#&#&#&#&#&#&#&#&#&#&#&#&#&#&#&
+#&#&       External API     #&#&
+#&#&#&#&#&#&#&#&#&#&#&#&#&#&#&#&
+
+Rating lookup results
+Ratings come from OMDb's imdbRating, searched by title and release year.
+A found rating marks the movie completed. 
+An unknown movie, or one without a rating, is marked not_found.
+Connection problems, error statuses and unusable replies mark it failed.
 
 
 

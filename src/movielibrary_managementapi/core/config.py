@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     secret_key: SecretStr
     algorithm: str = "HS256" #default val
     access_token_expire_minutes: int = 30
+    
+    
+    omdb_api_key: SecretStr
 
     # .env lives in the repo root; resolve it from this file so the working directory doesn't matter
     model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parent.parent.parent.parent / ".env")

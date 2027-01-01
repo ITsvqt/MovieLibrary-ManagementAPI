@@ -5,7 +5,7 @@ VALUES
     (1, 'pending'),
     (2, 'completed'),
     (3, 'not_found'),
-    (4, 'failed')`
+    (4, 'failed')
 ;
 
 
