@@ -1,16 +1,46 @@
-#&#&#&#&#&#&#&#&#&#&#&#&#&#&#&#&
-#&#&       External API     #&#&
-#&#&#&#&#&#&#&#&#&#&#&#&#&#&#&#&
+## External API
 
-Rating lookup results
-Ratings come from OMDb's imdbRating, searched by title and release year.
-A found rating marks the movie completed. 
-An unknown movie, or one without a rating, is marked not_found.
-Connection problems, error statuses and unusable replies mark it failed.
+Ratings come from OMDb's `imdbRating`, searched by title and release year.
 
+A found rating marks the movie `completed`.
+An unknown movie, or one without a rating, is marked `not_found`.
+Connection problems, error statuses and unusable replies mark it `failed`.
+
+A failed lookup doesn't affect the request: the movie is still saved.
+
+
+## Authentication & Authorization
+
+A user logs in at `/auth/login` with a username and password
+and receives a JWT as a bearer token.
+The token is sent in the `Authorization` header of later requests.
+In Swagger, the **Authorize** button does this.
+
+There are two roles:
+
+- `USER` has read-only access.
+- `ADMIN` can also create, update and delete.
+
+A missing, invalid or expired token returns `401 Unauthorized`.
+An action the role doesn't allow returns `403 Forbidden`.
+
+
+
+## Asynchronous enrichment
+
+When a movie is created, it is saved as `pending`
+and the response is returned immediately, without a rating.
+FastAPI's `BackgroundTasks` then runs the rating lookup.
+
+When an update sends a title or release year, the rating is cleared,
+the status returns to `pending` and a new lookup is queued.
+
+A lookup result is saved only if the movie's ID, title and release year
+still match, so a late result can't overwrite a renamed or deleted movie.
 
 
 #&#&#&#&#&#&#&#&#&#&#&#&#&#&
+
 #&#&      Tradeoffs     #&#&
 #&#&#&#&#&#&#&#&#&#&#&#&#&#&
 
@@ -25,8 +55,6 @@ and deleting rows in the movie database.
 Database data:
     When inserting in tables with unique constraints, run a preemptive select to avoid
 generating unused ids by the auto_increment. Also handle failed inserts in case of concurent requests.
-
-
 
 
 Authentication & Authorization:

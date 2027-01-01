@@ -90,12 +90,16 @@ def get_all_movies(
     
     
 def delete_movie(movie_id: int):
+    """Delete a movie by id."""
     
     if not movies_repository.delete_movie(movie_id):
         raise ReferenceNotFoundError(f"Movie with id \'{movie_id}\' not found.")
 
 
 def update_movie_by_id(movie_id: int, changes: dict) -> MovieOutFull:
+    """Update a movie; a new title or year resets its rating.
+    On a duplicate, the error shows the resulting title and year.
+    """
     
     if "title" in changes or "release_year" in changes:
         changes["rating"] = None
@@ -118,6 +122,8 @@ def update_movie_by_id(movie_id: int, changes: dict) -> MovieOutFull:
 
 
 def lookup_movie_rating(movie_id: int, title: str, release_year: int):
+    """A lookup result is saved only if the movie's ID, title and release year
+    still match, so a late result can't overwrite a renamed or deleted movie."""
 
     try:
         rating = omdb.fetch_rating(title, release_year)
