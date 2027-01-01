@@ -1,12 +1,20 @@
 import logging
-from models.models import DirectorOut, MovieIn, MovieOutFull, MovieOutShort, MovieOutCreated, MovieOutCreated, MovieUpdate
-from repositories import movies_repository
+
+from models.models import (
+    DirectorOut,
+    MovieIn,
+    MovieOutFull,
+    MovieOutShort,
+    MovieOutCreated,
+    MovieOutCreated
+)
 from core.exceptions import (
     UniqueConstraintError,
     ForeignKeyConstraintError,
     ReferenceNotFoundError,
     RatingLookupError
 )
+from repositories import movies_repository
 from models.enums import SortOrder, EnrichmentStatus
 from external_apis import omdb
 
@@ -22,6 +30,7 @@ def create_movie(new_movie: MovieIn) -> MovieOutCreated:
     )
     
     
+    # prevents auto id generation for invalid inserts
     if movies_repository.get_movie_by_title_and_release_year(
         title, release_year
     ):
@@ -86,12 +95,11 @@ def delete_movie(movie_id: int):
         raise ReferenceNotFoundError(f"Movie with id \'{movie_id}\' not found.")
 
 
-def update_movie_by_id(movie_id: int, update_data: MovieUpdate) -> MovieOutFull:
-    
-    changes = update_data.get_update_fields()
+def update_movie_by_id(movie_id: int, changes: dict) -> MovieOutFull:
     
     if "title" in changes or "release_year" in changes:
         changes["rating"] = None
+        changes["enrichment_status_id"] = EnrichmentStatus.PENDING
     
     try:
         movies_repository.update_movie(movie_id, changes)
@@ -104,7 +112,7 @@ def update_movie_by_id(movie_id: int, update_data: MovieUpdate) -> MovieOutFull:
             f"Movie \'{title}\' released in {year} already exists!"
         ) from e
     except ForeignKeyConstraintError as e:
-        raise ReferenceNotFoundError(f"Director \'{update_data.director_id}\' doesn\'t exist!") from e
+        raise ReferenceNotFoundError(f"Director \'{changes['director_id']}\' doesn\'t exist!") from e
     
     return get_movie_by_id(movie_id)
 

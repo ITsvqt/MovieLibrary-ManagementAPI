@@ -16,9 +16,8 @@ def get_movie_by_title_and_release_year(title: str, release_year: int) -> list[t
         FROM
             movies
         WHERE
-            title = ?ease_year, director_id)
-    )
-            AND release_year = ?
+            title = ? AND
+            release_year = ?
         """,
         (title, release_year)
     )
