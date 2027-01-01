@@ -25,7 +25,6 @@ A missing, invalid or expired token returns `401 Unauthorized`.
 An action the role doesn't allow returns `403 Forbidden`.
 
 
-
 ## Asynchronous enrichment
 
 When a movie is created, it is saved as `pending`
@@ -39,59 +38,53 @@ A lookup result is saved only if the movie's ID, title and release year
 still match, so a late result can't overwrite a renamed or deleted movie.
 
 
-#&#&#&#&#&#&#&#&#&#&#&#&#&#&
+## Trade-offs
 
-#&#&      Tradeoffs     #&#&
-#&#&#&#&#&#&#&#&#&#&#&#&#&#&
+### BackgroundTasks for enrichment
 
-
-Database user:
-    For simplicity, the app connects to the local MariaDB server as root.
-root has full rights over the whole database server,
-so a bug or a leaked password could affect much more than the movie data.
-A safer setup would use a separate account limited to reading, adding, changing
-and deleting rows in the movie database.
-
-Database data:
-    When inserting in tables with unique constraints, run a preemptive select to avoid
-generating unused ids by the auto_increment. Also handle failed inserts in case of concurent requests.
+It needs no extra server or worker.
+Queued lookups are lost on restart, and failed ones aren't retried.
 
 
-Authentication & Authorization:
-The role is fixed until the token expires:
-    If you demote or delete a user, their token keeps working. 
-That's the price of not looking the user up on each request.
+###Database user:
 
-Error handling:
-    All application errors inherit from a common base class,
-and each one defines its own HTTP status code.
-A single exception handler turns any of them into a response with the same structure.
-This keeps the code small, and a new error needs no new handler.
-The downside is that the error classes depend on HTTP concepts.
+For simplicity, the app connects to MariaDB as `root`.
+Root has full rights over the whole database server,
+so a bug or a leaked password could affect far more than the movie data.
 
-All database errors are handled in one place:
-    MariaDB errors are converted into application errors, where a duplicate value returns 409,
-    an unavailable database returns 503 and any other database error returns 500. 
-    Unexpected errors are logged, and clients receive only a general message, never SQL or internal details.
+A safer setup would use a separate account that can only
+read, add, change and delete rows in the movie database.
 
 
+### Check before insert
 
-Directors are managed separately and movies refer to them by ID: 
-    This avoids creating duplicate directors through typos while adding a movie, but requires extra endpoints and requests.
-
-
-#&#&#&#&#&#&#&#&#&#&#&#&#&#&
-#&#&       Logging      #&#&
-#&#&#&#&#&#&#&#&#&#&#&#&#&#&
+A `SELECT` runs before inserting into tables with unique constraints.
+This reduces unused auto-increment IDs, at the cost of an extra query.
 
 
-Database:
-    Only unexpected database errors are logged. 
-The log keeps the full details, while the client receives a general 500 error.
-Duplicate values, invalid references and an unavailable database are not logged.
-The client receives a specific error response for each.
+### Role fixed until the token expires
+
+The role is read from the token, not looked up on each request.
+A demoted or deleted user keeps access for up to 30 minutes.
 
 
-External API:
-    Failed rating lookups are logged as warnings with the movie ID and the cause,
-because they happen after the response has been sent.
+### Errors tied to HTTP
+
+Each error class carries its own HTTP status code.
+One handler covers them all, so a new error needs no new handler.
+The cost is that the services depend on HTTP concepts.
+
+
+### Directors managed separately
+
+Movies refer to directors by ID.
+This avoids duplicate directors caused by typos while adding a movie,
+at the cost of extra endpoints and requests.
+
+
+## Error handling and logging
+
+Errors are returned to the client in one consistent format,
+without SQL or internal details.
+
+Unexpected database errors and failed rating lookups are logged.
